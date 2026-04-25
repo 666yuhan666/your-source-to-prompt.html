@@ -1045,9 +1045,17 @@
                 fileTree.innerHTML = '';
                 fileHandles = [];
                 pathToElement = {};
+                filterSelectedPaths.clear();
+                output.classList.add('hidden');
+                combinedOutput.value = '';
+                minifyStats.classList.add('hidden');
+                commentStats.classList.add('hidden');
+                tallyWarning.textContent = '';
+                filterInput.value = '';
                 setLoading(true);
                 await tryReadGitignore(folderHandle);
                 await buildFileTree(folderHandle);
+                updateTally();
                 setLoading(false);
                 loadPresetsFromStorage();
                 applyTooltips();
