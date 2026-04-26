@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Source to Prompt - 回归测试清单</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/themes/light-border.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        html.dark {
+            background-color: #1e1e1e;
+            color: #e5e5e5;
+        }
+        html.dark body {
+            background-color: #1e1e1e;
+            color: #e5e5e5;
+        }
+        html.dark .bg-gray-100 {
+            background-color: #1e1e1e !important;
+        }
+        html.dark .bg-white {
+            background-color: #2e2e2e !important;
+        }
+        html.dark .text-black {
+            color: #ffffff !important;
+        }
+        html.dark .text-gray-800 {
+            color: #cccccc !important;
+        }
+        html.dark .text-gray-400 {
+            color: #888888 !important;
+        }
+        html.dark .text-gray-600 {
+            color: #aaaaaa !important;
+        }
+        html.dark .text-gray-700 {
+            color: #bbbbbb !important;
+        }
+        html.dark .bg-gray-300 {
+            background-color: #444444 !important;
+        }
+        html.dark .bg-gray-50 {
+            background-color: #333333 !important;
+        }
+        html.dark .border-gray-300 {
+            border-color: #555555 !important;
+        }
+        html.dark .border-gray-100 {
+            border-color: #444444 !important;
+        }
+        html.dark input[type="checkbox"]:checked {
+            background-color: #10b981;
+        }
+        .test-item {
+            transition: all 0.3s ease;
+        }
+        .test-item:hover {
+            transform: translateX(5px);
+        }
+        .status-pass {
+            color: #10b981;
+        }
+        .status-fail {
+            color: #ef4444;
+        }
+        .status-pending {
+            color: #f59e0b;
+        }
+        .collapse-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .collapse-content.open {
+            max-height: 1000px;
+        }
+        .test-section {
+            border-left: 4px solid #3b82f6;
+        }
+        .section-1 {
+            border-left-color: #10b981;
+        }
+        .section-2 {
+            border-left-color: #f59e0b;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold mb-4 flex items-center justify-center gap-3">
+                <i class="fas fa-vial text-blue-500"></i>
+                Your Source to Prompt
+                <span class="text-2xl text-gray-500">-</span>
+                回归测试清单
+            </h1>
+            <p class="text-gray-600 text-lg">
+                覆盖前两轮关键改动点的手动验证清单
+            </p>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6 mb-6 animate__animated animate__fadeIn">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <i class="fas fa-info-circle text-blue-500"></i>
+                测试说明
+            </h2>
+            <div class="space-y-3 text-gray-700">
+                <p><strong>如何使用：</strong></p>
+                <ol class="list-decimal list-inside space-y-2 ml-4">
+                    <li>在浏览器中同时打开 <a href="your-source-to-prompt.html" class="text-blue-500 underline" target="_blank">your-source-to-prompt.html</a> 和此测试页面</li>
+                    <li>按照下面的测试用例顺序执行</li>
+                    <li>每个测试用例完成后，勾选对应的复选框</li>
+                    <li>如遇到失败的用例，请记录在备注中</li>
+                </ol>
+                <p class="mt-4"><strong>前置条件：</strong></p>
+                <ul class="list-disc list-inside space-y-1 ml-4">
+                    <li>准备两个不同的测试文件夹（文件夹 A 和文件夹 B）</li>
+                    <li>每个文件夹中至少包含几个文本文件</li>
+                    <li>建议使用 Chrome/Edge 浏览器（支持 File System Access API）</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6 mb-6 animate__animated animate__fadeIn">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <i class="fas fa-chart-pie text-purple-500"></i>
+                    测试进度
+                </h2>
+                <span id="progressText" class="text-lg font-semibold text-gray-600">0 / 10 已完成</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-4">
+                <div id="progressBar" class="bg-gradient-to-r from-green-400 to-blue-500 h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between mt-2 text-sm text-gray-500">
+                <span id="passCount" class="text-green-500">通过: 0</span>
+                <span id="failCount" class="text-red-500">失败: 0</span>
+                <span id="pendingCount" class="text-yellow-500">待测试: 10</span>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6 mb-6 animate__animated animate__fadeIn test-section section-1">
+            <div class="flex items-center justify-between cursor-pointer" onclick="toggleSection('section1')">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <i class="fas fa-sync-alt text-green-500"></i>
+                    第一轮：目录切换状态清理
+                </h2>
+                <i id="icon-section1" class="fas fa-chevron-down text-gray-400 transition-transform"></i>
+            </div>
+            <p class="text-gray-600 mt-2 mb-4">测试切换目录后，已选文件状态与统计信息是否正确清空</p>
+            
+            <div id="content-section1" class="collapse-content open">
+                <div class="space-y-6">
+                    <div class="test-item border rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="test1-1" class="mt-1 w-5 h-5" onchange="updateProgress()">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-lg mb-2">测试 1.1：切换目录后文件树清空</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p><strong>步骤：</strong></p>
+                                    <ol class="list-decimal list-inside ml-4 space-y-1">
+                                        <li>打开主页面，点击 "Select Folder" 选择文件夹 A</li>
+                                        <li>观察文件树是否正确显示文件夹 A 的内容</li>
+                                        <li>再次点击 "Select Folder" 选择文件夹 B</li>
+                                    </ol>
+                                    <p class="mt-2"><strong>预期结果：</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>文件树中只显示文件夹 B 的内容</li>
+                                        <li>文件夹 A 的内容完全消失</li>
+                                        <li>显示的路径应为 "Selected folder: {文件夹 B 名称}"</li>
+                                    </ul>
+                                    <div class="mt-3">
+                                        <label class="text-gray-600">备注：</label>
+                                        <input type="text" id="note1-1" class="w-full mt-1 p-2 border rounded text-sm" placeholder="如有问题请记录在此...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="test-item border rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="test1-2" class="mt-1 w-5 h-5" onchange="updateProgress()">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-lg mb-2">测试 1.2：切换目录后已选文件状态清空</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p><strong>步骤：</strong></p>
+                                    <ol class="list-decimal list-inside ml-4 space-y-1">
+                                        <li>选择文件夹 A，勾选其中几个文件</li>
+                                        <li>观察右上角统计信息（Total size、Total lines）</li>
+                                        <li>切换到文件夹 B</li>
+                                        <li>观察文件树中的复选框状态</li>
+                                    </ol>
+                                    <p class="mt-2"><strong>预期结果：</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>文件夹 B 中所有复选框均为未选中状态</li>
+                                        <li>统计信息显示为 0 KB / 0 行</li>
+                                        <li>没有任何文件夹 A 的选中状态残留</li>
+                                    </ul>
+                                    <div class="mt-3">
+                                        <label class="text-gray-600">备注：</label>
+                                        <input type="text" id="note1-2" class="w-full mt-1 p-2 border rounded text-sm" placeholder="如有问题请记录在此...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="test-item border rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="test1-3" class="mt-1 w-5 h-5" onchange="updateProgress()">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-lg mb-2">测试 1.3：切换目录后统计信息刷新</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p><strong>步骤：</strong></p>
+                                    <ol class="list-decimal list-inside ml-4 space-y-1">
+                                        <li>选择文件夹 A，勾选几个文件</li>
+                                        <li>记录右上角的 Total size 和 Total lines</li>
+                                        <li>切换到文件夹 B，不要勾选任何文件</li>
+                                        <li>观察统计信息</li>
+                                    </ol>
+                                    <p class="mt-2"><strong>预期结果：</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>Total size 显示为 0 KB</li>
+                                        <li>Total lines 显示为 0</li>
+                                        <li>没有警告信息（tallyWarning 为空）</li>
+                                    </ul>
+                                    <div class="mt-3">
+                                        <label class="text-gray-600">备注：</label>
+                                        <input type="text" id="note1-3" class="w-full mt-1 p-2 border rounded text-sm" placeholder="如有问题请记录在此...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="test-item border rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="test1-4" class="mt-1 w-5 h-5" onchange="updateProgress()">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-lg mb-2">测试 1.4：切换目录后输出区域隐藏</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p><strong>步骤：</strong></p>
+                                    <ol class="list-decimal list-inside ml-4 space-y-1">
+                                        <li>选择文件夹 A，勾选文件，点击 "Combine Selected Files"</li>
+                                        <li>确认输出区域显示（Combined Output 区域）</li>
+                                        <li>切换到文件夹 B</li>
+                                    </ol>
+                                    <p class="mt-2"><strong>预期结果：</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>Combined Output 区域应该隐藏（不可见）</li>
+                                        <li>combinedOutput textarea 内容被清空</li>
+                                        <li>minifyStats 和 commentStats 隐藏</li>
+                                    </ul>
+                                    <div class="mt-3">
+                                        <label class="text-gray-600">备注：</label>
+                                        <input type="text" id="note1-4" class="w-full mt-1 p-2 border rounded text-sm" placeholder="如有问题请记录在此...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="test-item border rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="test1-5" class="mt-1 w-5 h-5" onchange="updateProgress()">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-lg mb-2">测试 1.5：切换目录后 filterSelectedPaths 清空</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p><strong>步骤：</strong></p>
+                                    <ol class="list-decimal list-inside ml-4 space-y-1">
+                                        <li>选择文件夹 A，使用文件类型过滤器（如 "Select all JavaScript files"）</li>
+                                        <li>确认选中几个文件</li>
+                                        <li>点击 "Clear Filter-Based Selections" 验证 filterSelectedPaths 被使用</li>
+                                        <li>切换到文件夹 B</li>
+                                        <li>再次点击 "Clear Filter-Based Selections"</li>
+                                    </ol>
+                                    <p class="mt-2"><strong>预期结果：</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>切换目录后，filterSelectedPaths 应该被清空</li>
+                                        <li>点击 "Clear Filter-Based Selections" 不会影响任何文件（因为没有基于过滤器的选中）</li>
+                                    </ul>
+                                    <div class="mt-3">
+                                        <label class="text-gray-600">备注：</label>
+                                        <input type="text" id="note1-5" class="w-full mt-1 p-2 border rounded text-sm" placeholder="如有问题请记录在此...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6 mb-6 animate__animated animate__fadeIn test-section section-2">
+            <div class="flex items-center justify-between cursor-pointer" onclick="toggleSection('section2')">
+                <h2 class="text-xl font-bold flex items-center gap-2">
+                    <i class="fas fa-cog text-yellow-500"></i>
+                    第二轮：预设管理安全性与用户体验
+                </h2>
+                <i id="icon-section2" class="fas fa-chevron-down text-gray-400 transition-transform"></i>
+            </div>
+            <p class="text-gray-600 mt-2 mb-4">测试预设保存、删除确认机制，以及加载反馈</p>
+            
+            <div id="content-section2" class="collapse-content open">
+                <div class="space-y-6">
+                    <div class="test-item border rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="test2-1" class="mt-1 w-5 h-5" onchange="updateProgress()">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-lg mb-2">测试 2.1：空名称保存提示</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p><strong>步骤：</strong></p>
+                                    <ol class="list-decimal list-inside ml-4 space-y-1">
+                                        <li>选择一个文件夹，勾选几个文件</li>
+                                        <li>在 "Enter preset name" 输入框中不输入任何内容（留空）</li>
+                                        <li>点击 "Save Preset" 按钮</li>
+                                    </ol>
+                                    <p class="mt-2"><strong>预期结果：</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>显示错误提示："请输入预设名称。"</li>
+                                        <li>预设没有被保存</li>
+                                        <li>presetSelect 下拉框没有新增选项</li>
+                                    </ul>
+                                    <div class="mt-3">
+                                        <label class="text-gray-600">备注：</label>
+                                        <input type="text" id="note2-1" class="w-full mt-1 p-2 border rounded text-sm" placeholder="如有问题请记录在此...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="test-item border rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="test2-2" class="mt-1 w-5 h-5" onchange="updateProgress()">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-lg mb-2">测试 2.2：同名预设保存确认</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p><strong>步骤：</strong></p>
+                                    <ol class="list-decimal list-inside ml-4 space-y-1">
+                                        <li>选择一个文件夹，勾选文件 A、文件 B</li>
+                                        <li>输入预设名称 "test-preset"，点击 "Save Preset"</li>
+                                        <li>确认保存成功提示</li>
+                                        <li>取消勾选文件 B，只保留文件 A</li>
+                                        <li>再次输入相同名称 "test-preset"</li>
+                                        <li>点击 "Save Preset"</li>
+                                    </ol>
+                                    <p class="mt-2"><strong>预期结果：</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>弹出确认对话框："预设 'test-preset' 已存在，是否覆盖？"</li>
+                                        <li>对话框包含提示："覆盖后将无法恢复原预设。"</li>
+                                        <li>点击"取消"：不覆盖，显示"已取消保存。"</li>
+                                        <li>点击"确定"：覆盖成功，显示"预设 'test-preset' 已更新！"</li>
+                                    </ul>
+                                    <div class="mt-3">
+                                        <label class="text-gray-600">备注：</label>
+                                        <input type="text" id="note2-2" class="w-full mt-1 p-2 border rounded text-sm" placeholder="如有问题请记录在此...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="test-item border rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="test2-3" class="mt-1 w-5 h-5" onchange="updateProgress()">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-lg mb-2">测试 2.3：未选择预设时删除提示</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p><strong>步骤：</strong></p>
+                                    <ol class="list-decimal list-inside ml-4 space-y-1">
+                                        <li>确保 presetSelect 下拉框选择默认的是 "Select a preset"</li>
+                                        <li>点击 "Delete Preset" 按钮</li>
+                                    </ol>
+                                    <p class="mt-2"><strong>预期结果：</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>显示错误提示："请选择要删除的预设。"</li>
+                                        <li>没有删除任何预设</li>
+                                    </ul>
+                                    <div class="mt-3">
+                                        <label class="text-gray-600">备注：</label>
+                                        <input type="text" id="note2-3" class="w-full mt-1 p-2 border rounded text-sm" placeholder="如有问题请记录在此...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="test-item border rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="test2-4" class="mt-1 w-5 h-5" onchange="updateProgress()">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-lg mb-2">测试 2.4：删除预设二次确认</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p><strong>步骤：</strong></p>
+                                    <ol class="list-decimal list-inside ml-4 space-y-1">
+                                        <li>先保存一个预设 "to-delete"</li>
+                                        <li>在 presetSelect 中选择 "to-delete"</li>
+                                        <li>点击 "Delete Preset"</li>
+                                    </ol>
+                                    <p class="mt-2"><strong>预期结果：</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>弹出确认对话框："确定要删除预设 'to-delete' 吗？"</li>
+                                        <li>对话框包含提示："此操作不可撤销。"</li>
+                                        <li>点击"取消"：不删除，显示"已取消删除。"</li>
+                                        <li>点击"确定"：删除成功，显示"预设 'to-delete' 已删除。"</li>
+                                        <li>presetSelect 中不再有该选项</li>
+                                    </ul>
+                                    <div class="mt-3">
+                                        <label class="text-gray-600">备注：</label>
+                                        <input type="text" id="note2-4" class="w-full mt-1 p-2 border rounded text-sm" placeholder="如有问题请记录在此...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="test-item border rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-start gap-3">
+                            <input type="checkbox" id="test2-5" class="mt-1 w-5 h-5" onchange="updateProgress()">
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-lg mb-2">测试 2.5：加载预设反馈</h3>
+                                <div class="space-y-2 text-sm">
+                                    <p><strong>步骤：</strong></p>
+                                    <ol class="list-decimal list-inside ml-4 space-y-1">
+                                        <li>选择文件夹，勾选文件 A、文件 B、文件 C</li>
+                                        <li>保存预设 "test-load"</li>
+                                        <li>取消所有勾选</li>
+                                        <li>在 presetSelect 中选择 "test-load"</li>
+                                        <li>点击 "Load Preset"</li>
+                                    </ol>
+                                    <p class="mt-2"><strong>预期结果：</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>文件 A、B、C 被自动勾选</li>
+                                        <li>统计信息更新为选中文件的大小和行数</li>
+                                        <li>显示成功提示："预设 'test-load' 加载成功！已选中 X 个文件。"</li>
+                                        <li>（可选）观察：选中的文件有脉冲动画效果</li>
+                                        <li>文件树区域滚动到视野中心</li>
+                                    </ul>
+                                    <div class="mt-3">
+                                        <label class="text-gray-600">备注：</label>
+                                        <input type="text" id="note2-5" class="w-full mt-1 p-2 border rounded text-sm" placeholder="如有问题请记录在此...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6 animate__animated animate__fadeIn">
+            <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <i class="fas fa-clipboard-check text-purple-500"></i>
+                快速检查表
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="border rounded-lg p-4 bg-green-50">
+                    <h3 class="font-semibold text-green-700 mb-2">第一轮：目录切换</h3>
+                    <ul class="space-y-1 text-sm">
+                        <li>✅ 文件树正确切换 → <span class="text-gray-500">（test1-1</span></li>
+                        <li>✅ 选中状态清空 → <span class="text-gray-500">（test1-2）</span></li>
+                        <li>✅ 统计信息归零 → <span class="text-gray-500">（test1-3）</span></li>
+                        <li>✅ 输出区域隐藏 → <span class="text-gray-500">（test1-4）</span></li>
+                        <li>✅ 过滤器状态清空 → <span class="text-gray-500">（test1-5）</span></li>
+                    </ul>
+                </div>
+                <div class="border rounded-lg p-4 bg-yellow-50">
+                    <h3 class="font-semibold text-yellow-700 mb-2">第二轮：预设管理</h3>
+                    <ul class="space-y-1 text-sm">
+                        <li>✅ 空名称提示 → <span class="text-gray-500">（test2-1）</span></li>
+                        <li>✅ 同名覆盖确认 → <span class="text-gray-500">（test2-2）</span></li>
+                        <li>✅ 未选择删除提示 → <span class="text-gray-500">（test2-3）</span></li>
+                        <li>✅ 删除二次确认 → <span class="text-gray-500">（test2-4）</span></li>
+                        <li>✅ 加载反馈动画 → <span class="text-gray-500">（test2-5）</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-8 text-gray-500 text-sm">
+            <p>测试完成后，可以导出所有勾选状态会自动更新到浏览器刷新页面将丢失，</p>
+            <p>如发现问题，请记录在备注中并反馈给开发团队。</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleSection(sectionId) {
+            const content = document.getElementById('content-' + sectionId);
+            const icon = document.getElementById('icon-' + sectionId);
+            content.classList.toggle('open');
+            icon.style.transform = content.classList.contains('open') ? 'rotate(0deg)' : 'rotate(-90deg)';
+        }
+
+        function updateProgress() {
+            const allCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+            const checked = Array.from(allCheckboxes).filter(cb => cb.checked);
+            const total = allCheckboxes.length;
+            
+            document.getElementById('progressText').textContent = `${checked.length} / ${total} 已完成`;
+            document.getElementById('progressBar').style.width = `${(checked.length / total * 100)}%`;
+            document.getElementById('passCount').textContent = `通过: ${checked.length}`;
+            document.getElementById('failCount').textContent = `失败: 0`;
+            document.getElementById('pendingCount').textContent = `待测试: ${total - checked.length}`;
+        }
+
+        localStorage.setItem('darkModeEnabled', 'true');
+        document.documentElement.classList.add('dark');
+    </script>
+</body>
+</html>
