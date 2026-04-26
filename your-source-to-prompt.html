@@ -921,8 +921,17 @@
         function savePreset() {
             const name = presetName.value.trim();
             if (!name) {
-                showPresetMessage('Please enter a preset name.');
+                showPresetMessage('请输入预设名称。', 'error');
                 return;
+            }
+            const presets = JSON.parse(localStorage.getItem('presets') || '{}');
+            const isOverwrite = presets.hasOwnProperty(name);
+            if (isOverwrite) {
+                const confirmed = confirm(`预设 "${name}" 已存在，是否覆盖？\n\n覆盖后将无法恢复原预设。`);
+                if (!confirmed) {
+                    showPresetMessage('已取消保存。', 'error');
+                    return;
+                }
             }
             const selectedPaths = Array.from(fileTree.querySelectorAll('input[type="checkbox"]:checked[data-type="file"]'))
                 .map(cb => cb.dataset.path);
@@ -938,37 +947,55 @@
                     text: goalText.value
                 }
             };
-            const presets = JSON.parse(localStorage.getItem('presets') || '{}');
             presets[name] = settings;
             localStorage.setItem('presets', JSON.stringify(presets));
             loadPresetsFromStorage();
-            showPresetMessage('Preset saved successfully!', 'success');
+            if (isOverwrite) {
+                showPresetMessage(`预设 "${name}" 已更新！`, 'success');
+            } else {
+                showPresetMessage(`预设 "${name}" 保存成功！`, 'success');
+            }
             presetName.value = '';
+        }
+
+        function highlightLoadedFiles() {
+            const checkedBoxes = fileTree.querySelectorAll('input[type="checkbox"][data-type="file"]:checked');
+            checkedBoxes.forEach(cb => {
+                const parentDiv = cb.closest('.tree-line');
+                if (parentDiv) {
+                    parentDiv.classList.add('animate__animated', 'animate__pulse');
+                    setTimeout(() => {
+                        parentDiv.classList.remove('animate__animated', 'animate__pulse');
+                    }, 1000);
+                }
+            });
         }
 
         function loadPreset() {
             if (!folderHandle) {
-                showPresetMessage('Please select a folder before loading a preset.', 'error');
+                showPresetMessage('请先选择文件夹再加载预设。', 'error');
                 return;
             }
             const selectedPreset = presetSelect.value;
             if (!selectedPreset) {
-                showPresetMessage('Please select a preset to load.');
+                showPresetMessage('请选择要加载的预设。', 'error');
                 return;
             }
             const presets = JSON.parse(localStorage.getItem('presets') || '{}');
             const preset = presets[selectedPreset];
             if (!preset) {
-                showPresetMessage('Preset not found.');
+                showPresetMessage('预设不存在。', 'error');
                 return;
             }
             const checkboxes = fileTree.querySelectorAll('input[type="checkbox"][data-type="file"]');
             checkboxes.forEach(cb => cb.checked = false);
+            let loadedCount = 0;
             let missing = [];
             preset.files.forEach(p => {
                 const cb = Array.from(checkboxes).find(c => c.dataset.path === p);
                 if (cb) {
                     cb.checked = true;
+                    loadedCount++;
                 } else {
                     missing.push(p);
                 }
@@ -984,30 +1011,37 @@
                 goalOptions.classList.toggle('hidden', !preset.goal.enabled);
                 goalText.value = preset.goal.text || '';
             }
-            if (missing.length > 0) {
-                showPresetMessage(`Some files in this preset no longer exist: ${missing.join(', ')}`, 'error');
-            } else {
-                showPresetMessage('Preset loaded successfully!', 'success');
-            }
             updateFolderCheckboxes();
             updateTally();
+            fileTree.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(highlightLoadedFiles, 300);
+            if (missing.length > 0) {
+                showPresetMessage(`预设 "${selectedPreset}" 已加载。成功选中 ${loadedCount} 个文件，${missing.length} 个文件不存在：${missing.join(', ')}`, 'error');
+            } else {
+                showPresetMessage(`预设 "${selectedPreset}" 加载成功！已选中 ${loadedCount} 个文件。`, 'success');
+            }
         }
 
         function deletePreset() {
             const selectedPreset = presetSelect.value;
             if (!selectedPreset) {
-                showPresetMessage('Please select a preset to delete.');
+                showPresetMessage('请选择要删除的预设。', 'error');
                 return;
             }
             const presets = JSON.parse(localStorage.getItem('presets') || '{}');
             if (!presets[selectedPreset]) {
-                showPresetMessage('Preset not found.');
+                showPresetMessage('预设不存在。', 'error');
+                return;
+            }
+            const confirmed = confirm(`确定要删除预设 "${selectedPreset}" 吗？\n\n此操作不可撤销。`);
+            if (!confirmed) {
+                showPresetMessage('已取消删除。', 'error');
                 return;
             }
             delete presets[selectedPreset];
             localStorage.setItem('presets', JSON.stringify(presets));
             loadPresetsFromStorage();
-            showPresetMessage('Preset deleted successfully!', 'success');
+            showPresetMessage(`预设 "${selectedPreset}" 已删除。`, 'success');
         }
 
         async function exportPresetsToFile() {
